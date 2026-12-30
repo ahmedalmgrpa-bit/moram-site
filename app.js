@@ -142,7 +142,7 @@
   function paintQv() {
     var p = P[qvIndex];
     if (!p) return;
-    if (qvImg) { qvImg.src = 'assets/bottles/' + p.slug + '-460.webp'; qvImg.alt = 'بريفو ' + p.ar; }
+    if (qvImg) { qvImg.src = 'assets/bottles/' + p.slug + '-460.webp?v=20261230e'; qvImg.alt = 'بريفو ' + p.ar; }
     if (qvEn) qvEn.textContent = p.en;
     if (qvAr) qvAr.textContent = p.ar;
     if (qvDesc) qvDesc.textContent = p.desc;
