@@ -13,19 +13,16 @@
   }
 
   /* ---------------- intro ---------------- */
+  var INTRO_DURATION_MS = 5000;
   var intro = $('#intro');
-  var started = Date.now();
+  var started = window.MORAM_INTRO_STARTED_AT || Date.now();
+  document.documentElement.style.setProperty('--intro-duration', INTRO_DURATION_MS + 'ms');
   function endIntro() {
-    var wait = Math.max(0, 2000 - (Date.now() - started));
-    setTimeout(function () {
-      if (intro) intro.classList.add('is-gone');
-      document.body.classList.add('is-ready');
-      startHero();
-    }, wait);
+    if (intro) intro.classList.add('is-gone');
+    document.body.classList.add('is-ready');
+    startHero();
   }
-  if (document.readyState === 'complete') endIntro();
-  else window.addEventListener('load', endIntro);
-  setTimeout(function () { if (intro && !intro.classList.contains('is-gone')) { intro.classList.add('is-gone'); document.body.classList.add('is-ready'); startHero(); } }, 4500);
+  window.setTimeout(endIntro, Math.max(0, INTRO_DURATION_MS - (Date.now() - started)));
 
   /* ---------------- header ---------------- */
   var topbar = $('#topbar');
