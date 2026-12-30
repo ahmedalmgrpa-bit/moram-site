@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.className += ' js';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MORAM | مورام لصناعة المنظفات — بريفو</title>
 <meta name="description" content="مورام لصناعة المنظفات: بريفو سائل أطباق بقوة إزالة الدهون، عبوة 650 مل، بخمس نكهات. إنتاج مصري.">
@@ -20,8 +21,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Amiri:wght@400;700&display=swap">
 <link rel="preload" href="assets/fonts/plex-ar-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="styles.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261230a">
+<script src="app.js?v=20261230a" defer></script>
+<style>
+  /* Layout safety net: the page must never collapse if an asset is stale or JS fails. */
+  html{overflow-x:hidden}
+  html,body{max-width:100%}
+  .hero{min-height:100vh;min-height:100svh}
+  .intro,.menu,.qv{top:0;right:0;bottom:0;left:0}
+  html:not(.js) .reveal{opacity:1!important;transform:none!important}
+  html:not(.js) .hero-head>*{opacity:1!important;transform:none!important}
+  html:not(.js) .hero-meta,html:not(.js) .hero-dots{opacity:1!important}
+  .sec,.hero,.footer,.order-grid,.p-grid,.shelf-row,.f-grid,.card,.card-body,.sec-head,.hero-head,.footer-top,.contact-list{max-width:100%;min-width:0}
+</style>
 </head>
 <body id="top">
 
