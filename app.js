@@ -1,497 +1,240 @@
-/* MORAM — إعدادات الموقع.
-   كل حاجة بتتظبط من هنا: اللوجو وبيانات التواصل. أي خانة فاضية = العنصر بيتخفي. */
-const SITE = {
-  logo: 'assets/logo.png',
-  phone: '+201042997747',           // الصيغة الدولية للينك tel:
-  phoneLabel: '0104 299 7747',      // الشكل اللي بيتعرض للناس
-  whatsapp: '201042997747',         // رقم واتساب بصيغة دولية من غير +
-  waText: 'عايز أعرف سعر بريفو',    // الرسالة الجاهزة
-  email: '',
-  address: '',
-  facebook: 'https://www.facebook.com/Moram.Industes/',
-  instagram: ''
-};
+/* MORAM — interactions */
+(function () {
+  'use strict';
 
-const $ = (id) => document.getElementById(id);
-const digits = (v) => String(v).replace(/\D/g, '');
-const AR = '٠١٢٣٤٥٦٧٨٩';
-const arabic = (n) => String(n).replace(/\d/g, (d) => AR[+d]);
-const waLink = (text) => 'https://wa.me/' + digits(SITE.whatsapp) + (text ? '?text=' + encodeURIComponent(text) : '');
-const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var WA = '201042997747';
+  var P = window.MORAM_PRODUCTS || [];
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- logo ---------- */
-(function initLogo() {
-  const img = $('brand-logo');
-  const brand = img && img.closest('.brand');
-  if (!img || !SITE.logo) return;
-  img.addEventListener('load', () => {
-    img.hidden = false;
-    brand && brand.classList.add('has-logo');
-  });
-  img.addEventListener('error', () => {
-    img.hidden = true;
-    brand && brand.classList.remove('has-logo');
-  });
-  img.src = SITE.logo;
-})();
-
-/* ---------- header / nav ---------- */
-(function initHeader() {
-  const toggle = $('nav-toggle');
-  const nav = $('nav');
-  if (!toggle || !nav) return;
-  const head = document.getElementById('site-header');
-  const close = () => {
-    nav.classList.remove('is-open');
-    toggle.classList.remove('is-x');
-    toggle.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('nav-open');
-    document.body.style.overflow = '';
-    if (head) head.classList.remove('is-menu');
-    const f = document.getElementById('wa-float');
-    if (f) f.style.display = '';
-  };
-  const fab = document.getElementById('wa-float');
-  toggle.addEventListener('click', () => {
-    const open = nav.classList.toggle('is-open');
-    toggle.setAttribute('aria-expanded', String(open));
-    document.body.classList.toggle('nav-open', open);
-    document.body.style.overflow = open ? 'hidden' : '';
-    toggle.classList.toggle('is-x', open);
-    if (head) head.classList.toggle('is-menu', open);
-    if (fab) fab.style.display = open ? 'none' : '';
-  });
-  nav.addEventListener('click', (e) => {
-    if (e.target.closest('a')) close();
-  });
-  document.addEventListener('click', (e) => {
-    if (!nav.classList.contains('is-open')) return;
-    if (nav.contains(e.target) || toggle.contains(e.target)) return;
-    close();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') close();
-  });
-})();
-
-/* ---------- contact links (header icons, menu, contact cards, footer) ---------- */
-(function initLinks() {
-  const tel = 'tel:' + String(SITE.phone || '').replace(/\s/g, '');
-  const map = { phone: SITE.phone && tel, wa: SITE.whatsapp && waLink(SITE.waText), fb: SITE.facebook };
-  document.querySelectorAll('[data-link]').forEach((a) => {
-    const href = map[a.dataset.link];
-    if (href) {
-      a.href = href;
-    } else {
-      const card = a.closest('.contact-card');
-      if (card) card.hidden = true; else a.hidden = true;
-    }
-  });
-})();
-
-/* ---------- contact + social ---------- */
-(function initContact() {
-  const list = $('contact-list');
-  const empty = $('contact-empty');
-  const items = [];
-  if (SITE.phone) items.push({ icon: 'i-phone', text: '<bdi dir="ltr">' + (SITE.phoneLabel || SITE.phone) + '</bdi>', href: 'tel:' + SITE.phone.replace(/\s/g, '') });
-  if (SITE.whatsapp) items.push({ icon: 'i-wa', text: 'واتساب', href: waLink(SITE.waText) });
-  if (SITE.email) items.push({ icon: 'i-mail', text: SITE.email, href: 'mailto:' + SITE.email });
-  if (SITE.address) items.push({ icon: 'i-pin', text: SITE.address, href: '' });
-  if (SITE.facebook) items.push({ icon: 'i-fb', text: 'فيسبوك', href: SITE.facebook });
-
-  if (list) {
-    list.innerHTML = items.map((it) => {
-      const inner = `<svg class="ico" aria-hidden="true"><use href="#${it.icon}"></use></svg><span>${it.text}</span>`;
-      const ext = it.href && it.href.indexOf('tel:') !== 0 ? ' target="_blank" rel="noopener"' : '';
-      return `<li>${it.href ? `<a href="${it.href}"${ext}>${inner}</a>` : inner}</li>`;
-    }).join('');
-    if (empty) empty.hidden = items.length > 0;
+  function waLink(text) {
+    return 'https://wa.me/' + WA + (text ? '?text=' + encodeURIComponent(text) : '');
   }
 
-  /* الأدوات نفسها بتتظبط في initLinks */
-
-  /* بلوك واتساب الأخضر */
-  const ctaWa = $('cta-wa');
-  if (ctaWa) {
-    if (SITE.whatsapp) {
-      ctaWa.href = waLink(SITE.waText);
-      ctaWa.hidden = false;
-    } else {
-      ctaWa.hidden = true;
-    }
+  /* ---------------- intro ---------------- */
+  var intro = $('#intro');
+  var started = Date.now();
+  function endIntro() {
+    var wait = Math.max(0, 2000 - (Date.now() - started));
+    setTimeout(function () {
+      if (intro) intro.classList.add('is-gone');
+      document.body.classList.add('is-ready');
+      startHero();
+    }, wait);
   }
+  if (document.readyState === 'complete') endIntro();
+  else window.addEventListener('load', endIntro);
+  setTimeout(function () { if (intro && !intro.classList.contains('is-gone')) { intro.classList.add('is-gone'); document.body.classList.add('is-ready'); startHero(); } }, 4500);
 
-  const wa = $('wa-float');
-  if (wa && SITE.whatsapp) {
-    wa.href = waLink(SITE.waText);
-    wa.hidden = false;
+  /* ---------------- header ---------------- */
+  var topbar = $('#topbar');
+  var lastY = 0;
+  function onScroll() {
+    var y = window.pageYOffset || document.documentElement.scrollTop;
+    if (topbar) topbar.classList.toggle('is-stuck', y > 40);
+    var letters = $('#hero-letters');
+    if (letters && !reduced && y < window.innerHeight * 1.2) {
+      letters.style.transform = 'translate3d(0,' + (-y * 0.12).toFixed(1) + 'px,0)';
+    }
+    lastY = y;
   }
-})();
-
-/* ---------- year ---------- */
-(function initYear() {
-  const el = $('year');
-  if (!el) return;
-  el.textContent = arabic(new Date().getFullYear());
-})();
-
-/* ---------- scroll: progress bar, sticky header, hero parallax ---------- */
-(function initScroll() {
-  const header = $('site-header');
-  const bar = $('progress-bar');
-  const art = document.querySelector('.hero-art');
-  const hero = document.querySelector('.hero');
-  let ticking = false;
-
-  const paint = () => {
-    ticking = false;
-    const y = window.scrollY || window.pageYOffset || 0;
-    if (header) header.classList.toggle('is-stuck', y > 8);
-    if (bar) {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + '%';
-    }
-    if (art && hero && !reduceMotion()) {
-      const cap = Math.min(40, y * 0.08);
-      art.style.transform = 'translate3d(0,' + cap.toFixed(1) + 'px,0)';
-    }
-  };
-
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(paint);
-  };
-
-  paint();
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-})();
+  onScroll();
 
-/* ---------- reveal on scroll ---------- */
-(function initReveal() {
-  if (reduceMotion() || !('IntersectionObserver' in window)) return;
+  /* ---------------- menu ---------------- */
+  var menu = $('#menu');
+  var menuBtn = $('#menu-btn');
+  var menuClose = $('#menu-close');
+  function setMenu(open) {
+    if (!menu) return;
+    menu.classList.toggle('is-open', open);
+    document.body.classList.toggle('is-locked', open);
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (menuBtn) menuBtn.addEventListener('click', function () { setMenu(true); });
+  if (menuClose) menuClose.addEventListener('click', function () { setMenu(false); });
+  $$('[data-menu-link]').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMenu(false); closeQv(); } });
 
-  const groups = [
-    ['.section-head', 0],
-    ['.card', 70],
-    ['.feature', 70],
-    ['.stats', 0],
-    ['.video-main', 0],
-    ['.video-card', 80],
-    ['.about-art', 0],
-    ['.about-copy', 60],
-    ['.why-card', 70],
-    ['.strip', 0],
-    ['.promise', 60],
-    ['.tip', 70],
-    ['.cta-wa', 0],
-    ['.quote-copy', 0],
-    ['.quote-form', 80],
-    ['.band', 0]
-  ];
+  /* ---------------- hero rotation ---------------- */
+  var bottles = $$('.bottle');
+  var dots = $$('[data-dot]');
+  var heroIdx = $('#hero-idx');
+  var heroNm = $('#hero-nm');
+  var heroEn = $('#hero-en');
+  var featured = 2;
+  var timer = null;
+  var heroStarted = false;
+  var slotMap = { 0: 's2', 1: 's1', 2: 's0', 3: 's4', 4: 's3' };
 
-  const targets = [];
-  groups.forEach(([sel, step]) => {
-    document.querySelectorAll(sel).forEach((el, i) => {
-      if (step) el.style.transitionDelay = i * step + 'ms';
-      targets.push(el);
+  function paintHero() {
+    var n = P.length || 5;
+    bottles.forEach(function (b, i) {
+      var off = ((i - featured) % n + n) % n;
+      b.classList.remove('s0', 's1', 's2', 's3', 's4');
+      b.classList.add(slotMap[off] || 's0');
     });
-  });
-
-  /* العناصر الظاهرة فوق أول ما الصفحة تفتح تفضل زي ما هي (من غير وميض) */
-  const pending = targets.filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.92);
-  pending.forEach((el) => el.classList.add('rv'));
-  if (!pending.length) return;
-
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      const el = entry.target;
-      el.classList.add('in');
-      io.unobserve(el);
-      window.setTimeout(() => {
-        el.classList.remove('rv', 'in');
-        el.style.transitionDelay = '';
-      }, 900);
-    });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
-
-  pending.forEach((el) => io.observe(el));
-})();
-
-/* ---------- counters ---------- */
-(function initCounters() {
-  const els = document.querySelectorAll('[data-count]');
-  if (!els.length) return;
-
-  const run = (el) => {
-    const target = Number(el.dataset.count) || 0;
-    const suffix = el.dataset.suffix || '';
-    if (reduceMotion()) {
-      el.textContent = arabic(target) + suffix;
-      return;
+    var p = P[featured];
+    if (p) {
+      if (heroIdx) heroIdx.textContent = ('0' + (featured + 1)).slice(-2);
+      if (heroNm) heroNm.textContent = p.ar;
+      if (heroEn) heroEn.textContent = p.en;
     }
-    const dur = 1200;
-    const start = performance.now();
-    const tick = (now) => {
-      const p = Math.min(1, (now - start) / dur);
-      const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = arabic(Math.round(target * eased)) + suffix;
-      if (p < 1) window.requestAnimationFrame(tick);
-    };
-    window.requestAnimationFrame(tick);
-  };
-
-  if (!('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      run(entry.target);
-      io.unobserve(entry.target);
-    });
-  }, { threshold: 0.6 });
-  els.forEach((el) => io.observe(el));
-})();
-
-/* ---------- floating whatsapp: hides while the page moves ---------- */
-(function initFabHide() {
-  const fab = $('wa-float');
-  if (!fab) return;
-  const small = () => window.matchMedia('(max-width: 760px)').matches;
-  const hero = document.querySelector('.hero');
-  let timer = null;
-  let footerOn = false;
-  // on phones the button only appears once the reader is past the hero and the numbers card
-  const gate = () => (hero ? hero.offsetHeight * 0.78 : 460);
-  const update = () => {
-    if (!small()) { fab.classList.remove('is-shown', 'is-hidden'); return; }
-    fab.classList.toggle('is-shown', !footerOn && window.scrollY > gate());
-  };
-  update();
-
-  // keep it away from the footer links
-  const footer = document.querySelector('.site-footer');
-  if (footer && 'IntersectionObserver' in window) {
-    const fo = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { footerOn = e.isIntersecting; });
-      update();
-    }, { threshold: 0.04 });
-    fo.observe(footer);
+    dots.forEach(function (d, i) { d.classList.toggle('is-on', i === featured); });
   }
-
-  window.addEventListener('scroll', () => {
-    if (!small()) return;
-    fab.classList.add('is-hidden');
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => { fab.classList.remove('is-hidden'); update(); }, 480);
-  }, { passive: true });
-  window.addEventListener('resize', update);
-})();
-
-/* ---------- videos ---------- */
-(function initVideos() {
-  const main = $('v-main');
-  const sound = $('sound-btn');
-  const videos = Array.prototype.slice.call(document.querySelectorAll('.video-el'));
-
-  const syncSound = () => {
-    if (!main || !sound) return;
-    const on = !main.muted;
-    sound.classList.toggle('is-on', on);
-    sound.setAttribute('aria-pressed', String(on));
-    sound.setAttribute('aria-label', on ? 'كتم الصوت' : 'تشغيل الصوت');
-  };
-
-  if (main && sound) {
-    main.muted = true;
-    syncSound();
-    main.addEventListener('playing', () => {
-      const box = main.closest('.video-main');
-      if (box) box.classList.add('is-playing');
-    });
-    sound.addEventListener('click', () => {
-      main.muted = !main.muted;
-      if (!main.muted) {
-        main.play().catch(() => {});
-        videos.forEach((v) => {
-          if (v !== main && !v.paused) v.pause();
-        });
-      }
-      syncSound();
-    });
-    const kick = main.play();
-    if (kick && kick.catch) kick.catch(() => {});
+  function goTo(i) {
+    if (!P.length) return;
+    featured = (i + P.length) % P.length;
+    paintHero();
   }
-
-  document.querySelectorAll('.video-card').forEach((card) => {
-    const video = card.querySelector('video');
-    const btn = card.querySelector('.play-btn');
-    if (!video || !btn) return;
-    const start = () => {
-      videos.forEach((v) => {
-        if (v !== video) v.pause();
-      });
-      if (main) {
-        main.muted = true;
-        syncSound();
-      }
-      video.controls = true;
-      card.classList.add('is-playing');
-      const p = video.play();
-      if (p && p.catch) p.catch(() => {});
-    };
-    btn.addEventListener('click', start);
-    video.addEventListener('click', () => {
-      if (!card.classList.contains('is-playing')) start();
-    });
+  function startHero() {
+    if (heroStarted) return;
+    heroStarted = true;
+    paintHero();
+    if (reduced) return;
+    timer = setInterval(function () { goTo(featured + 1); }, 4600);
+  }
+  function pauseHero() { if (timer) { clearInterval(timer); timer = null; } }
+  function resumeHero() { if (!timer && heroStarted && !reduced) { timer = setInterval(function () { goTo(featured + 1); }, 4600); } }
+  dots.forEach(function (d, i) {
+    d.addEventListener('click', function () { goTo(i); pauseHero(); resumeHero(); });
   });
-})();
-
-/* ---------- quote form ---------- */
-(function initQuote() {
-  const form = $('quote-form');
-  const success = $('quote-success');
-  const error = $('form-error');
-  const again = $('quote-again');
-  const submit = form && form.querySelector('button[type="submit"]');
-  if (!form || !success) return;
-
-  document.querySelectorAll('[data-flavor]').forEach((link) => {
-    link.addEventListener('click', () => {
-      const picked = link.dataset.flavor || '';
-      const sel = $('q-flavor');
-      if (sel && picked) {
-        const hit = Array.prototype.slice.call(sel.options).some((o) => o.value === picked);
-        if (hit) sel.value = picked;
-      }
-      const name = $('q-name');
-      if (name && !name.value) name.focus({ preventScroll: true });
-    });
+  var stage = $('.hero');
+  if (stage) {
+    stage.addEventListener('mouseenter', pauseHero);
+    stage.addEventListener('mouseleave', resumeHero);
+    stage.addEventListener('focusin', pauseHero);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pauseHero(); else resumeHero();
   });
 
-  const phoneOk = (v) => /^(\+?\d{8,15})$/.test(v.replace(/[\s-]/g, ''));
+  /* ---------------- reveal on scroll ---------------- */
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }) : null;
+  $$('.reveal').forEach(function (el) { if (io) io.observe(el); else el.classList.add('in'); });
 
-  const fields = [
-    { el: $('q-name'), err: $('err-q-name'), check: (v) => (v ? '' : 'اكتب اسمك.') },
-    { el: $('q-shop'), err: $('err-q-shop'), check: (v) => (v ? '' : 'اكتب اسم المحل أو النشاط.') },
-    { el: $('q-phone'), err: $('err-q-phone'), check: (v) => (!v ? 'اكتب رقم الموبايل.' : (phoneOk(v) ? '' : 'الرقم مش مظبوط. اكتبه كده: 01012345678')) },
-    { el: $('q-qty'), err: $('err-q-qty'), check: (v) => (v ? '' : 'اكتب الكمية اللي محتاجها.') }
-  ].filter((f) => f.el);
+  /* ---------------- films ---------------- */
+  var films = $$('.film video');
+  var vio = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var v = en.target;
+      if (en.isIntersecting) {
+        if (!v.src && v.dataset.src) v.src = v.dataset.src;
+        var pr = v.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } else if (!v.paused) { v.pause(); }
+    });
+  }, { threshold: 0.35 }) : null;
+  films.forEach(function (v) { if (vio) vio.observe(v); });
 
-  const showError = (field, msg) => {
-    field.el.classList.toggle('is-invalid', !!msg);
-    field.el.setAttribute('aria-invalid', msg ? 'true' : 'false');
-    if (field.err) {
-      field.err.textContent = msg;
-      field.err.hidden = !msg;
+  /* ---------------- quick view ---------------- */
+  var qv = $('#qv');
+  var qvImg = $('#qv-img'), qvEn = $('#qv-en'), qvAr = $('#qv-ar'), qvDesc = $('#qv-desc'), qvWa = $('#qv-wa');
+  var qvQtyOut = $('#qv-qty');
+  var qvIndex = 2, qvQty = 1;
+  var lastFocus = null;
+
+  function paintQv() {
+    var p = P[qvIndex];
+    if (!p) return;
+    if (qvImg) { qvImg.src = 'assets/bottles/' + p.slug + '-460.webp'; qvImg.alt = 'بريفو ' + p.ar; }
+    if (qvEn) qvEn.textContent = p.en;
+    if (qvAr) qvAr.textContent = p.ar;
+    if (qvDesc) qvDesc.textContent = p.desc;
+    if (qvQtyOut) qvQtyOut.textContent = qvQty;
+    if (qvWa) {
+      qvWa.href = waLink('عايز أعرف سعر بريفو ' + p.ar + ' (650 مل)\nالكمية: ' + qvQty);
     }
-  };
-
-  fields.forEach((field) => {
-    field.el.addEventListener('input', () => showError(field, ''));
-    field.el.addEventListener('blur', () => {
-      if (field.el.value.trim()) showError(field, field.check(field.el.value.trim()));
-    });
+  }
+  function openQv(i) {
+    if (!qv) return;
+    qvIndex = i; qvQty = 1;
+    paintQv();
+    lastFocus = document.activeElement;
+    qv.classList.add('is-open');
+    document.body.classList.add('is-locked');
+    var c = $('#qv-close');
+    if (c) c.focus();
+  }
+  function closeQv() {
+    if (!qv || !qv.classList.contains('is-open')) return;
+    qv.classList.remove('is-open');
+    document.body.classList.remove('is-locked');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $$('[data-qv]').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.preventDefault(); openQv(parseInt(b.getAttribute('data-qv'), 10) || 0); });
   });
+  var qvClose = $('#qv-close');
+  if (qvClose) qvClose.addEventListener('click', closeQv);
+  if (qv) qv.addEventListener('click', function (e) { if (e.target === qv) closeQv(); });
+  var qvPlus = $('#qv-plus'), qvMinus = $('#qv-minus');
+  if (qvPlus) qvPlus.addEventListener('click', function () { qvQty = Math.min(99, qvQty + 1); paintQv(); });
+  if (qvMinus) qvMinus.addEventListener('click', function () { qvQty = Math.max(1, qvQty - 1); paintQv(); });
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    let firstBad = null;
-    fields.forEach((field) => {
-      const msg = field.check(field.el.value.trim());
-      showError(field, msg);
-      if (msg && !firstBad) firstBad = field;
-    });
-
-    if (firstBad) {
-      if (error) error.hidden = false;
-      firstBad.el.focus({ preventScroll: false });
-      return;
-    }
-    if (error) error.hidden = true;
-
-    const value = (id) => ($(id) ? $(id).value.trim() : '');
-    const lines = [
-      SITE.waText,
-      'الاسم: ' + value('q-name'),
-      'المحل: ' + value('q-shop'),
-      'الموبايل: ' + value('q-phone'),
-      'الكمية: ' + value('q-qty')
-    ];
-    if (value('q-flavor')) lines.push('النكهة: ' + value('q-flavor'));
-    const link = waLink(lines.join('\n'));
-    const waBtn = $('quote-wa');
-    if (waBtn) waBtn.href = link;
-
-    if (submit) {
-      submit.disabled = true;
-      submit.dataset.label = submit.textContent;
-      submit.textContent = 'بيتبعت…';
-    }
-
-    window.setTimeout(() => {
-      const win = window.open(link, '_blank', 'noopener');
-      if (win) win.opener = null;
-      if (submit) {
-        submit.disabled = false;
-        submit.textContent = submit.dataset.label || 'اطلب سعر فوري';
-      }
-      form.hidden = true;
-      success.hidden = false;
-      success.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    }, 550);
-  });
-
-  if (again) {
-    again.addEventListener('click', () => {
-      form.reset();
-      chosen = '';
-      flavor.hidden = true;
-      fields.forEach((field) => showError(field, ''));
-      success.hidden = true;
-      form.hidden = false;
-      const name = $('q-name');
-      if (name) name.focus({ preventScroll: true });
-    });
-  }
-})();
-
-/* ---------- hero background video ---------- */
-(function initHeroVideo() {
-  const video = document.querySelector('.hero-video');
-  if (!video) return;
-
-  // reduced motion: keep the poster frame, never fetch the clip
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    video.removeAttribute('autoplay');
-    video.removeAttribute('data-src');
-    video.removeAttribute('data-src-m');
-    return;
-  }
-
-  // starts with the page: pick the right file and play right away
-  const src = window.matchMedia('(max-width: 760px)').matches ? video.dataset.srcM : video.dataset.src;
-  if (src) {
-    video.src = src;
-    const p = video.play();
-    if (p && p.catch) p.catch(() => {});
-  }
-
-  // stop decoding while the hero is off screen
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!video.src) return;
-        if (entry.isIntersecting) {
-          const p = video.play();
-          if (p && p.catch) p.catch(() => {});
-        } else if (!video.paused) {
-          video.pause();
+  /* ---------------- order form ---------------- */
+  var form = $('#qf');
+  if (form) {
+    var errs = {
+      name: { el: $('#q-name'), err: $('#e-name'), test: function (v) { return v.length >= 2 ? '' : 'اكتب اسمك.'; } },
+      phone: {
+        el: $('#q-phone'), err: $('#e-phone'),
+        test: function (v) {
+          var d = v.replace(/[\s\-()]/g, '');
+          if (!d) return 'اكتب رقم الموبايل.';
+          if (!/^(\+?\d{8,15})$/.test(d)) return 'الرقم مش مظبوط. اكتبه كده: 01012345678';
+          return '';
         }
+      },
+      flavor: { el: $('#q-flavor'), err: $('#e-flavor'), test: function (v) { return v ? '' : 'اختار النكهة.'; } },
+      qty: { el: $('#q-qty'), err: $('#e-qty'), test: function (v) { return v ? '' : 'اكتب الكمية.'; } }
+    };
+    Object.keys(errs).forEach(function (k) {
+      var f = errs[k];
+      if (!f.el) return;
+      f.el.addEventListener('input', function () { if (f.err) f.err.textContent = ''; });
+      f.el.addEventListener('change', function () { if (f.err) f.err.textContent = ''; });
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = false;
+      Object.keys(errs).forEach(function (k) {
+        var f = errs[k];
+        if (!f.el) return;
+        var msg = f.test(f.el.value.trim());
+        if (f.err) f.err.textContent = msg;
+        if (msg) { bad = true; if (!bad || f.el === errs.name.el) { } }
       });
-    }, { threshold: 0.05 });
-    io.observe(video);
+      if (bad) {
+        var first = Object.keys(errs).map(function (k) { return errs[k]; }).filter(function (f) { return f.err && f.err.textContent; })[0];
+        if (first && first.el) first.el.focus();
+        return;
+      }
+      var lines = [
+        'طلب سعر — بريفو / مورام',
+        'الاسم: ' + errs.name.el.value.trim(),
+        'الموبايل: ' + errs.phone.el.value.trim(),
+        'النكهة: ' + errs.flavor.el.value,
+        'الكمية: ' + errs.qty.el.value.trim()
+      ];
+      var shop = $('#q-shop');
+      if (shop && shop.value.trim()) lines.push('المحل/المدينة: ' + shop.value.trim());
+      var url = waLink(lines.join('\n'));
+      var link = $('#qf-link');
+      if (link) link.href = url;
+      form.classList.add('sent');
+      var w = window.open(url, '_blank', 'noopener');
+      if (!w) window.location.href = url;
+    });
   }
+
+  /* ---------------- year ---------------- */
+  var yr = $('#yr');
+  if (yr) yr.textContent = new Date().getFullYear();
 })();
